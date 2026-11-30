@@ -6,7 +6,7 @@ Der Hauptflow nimmt über ALSA vom USB-Mikrofon auf, schickt das Audio an die sp
 
 ## Flow
 
-> Stand 2026-11-30 · geprüft gegen e403b57
+> Stand 2026-11-30 22:58 · geprüft gegen 57c05cb (nach Entfernen http_server.py) · NG-Bullseye/project-manager-agent#483 W8
 
 **Sequenz** (MCP: `server.py:136 async def call_tool`)
 
