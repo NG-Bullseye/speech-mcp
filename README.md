@@ -1,6 +1,6 @@
 # speech-mcp
 
-Unified STT/TTS MCP-Server — speech-to-text via the speech-engine (`POST /transcribe`), text-to-speech via ComfyUI/Qwen3, plus optional HTTP wrapper.
+Unified STT/TTS MCP-Server — speech-to-text via the speech-engine (`POST /transcribe`), text-to-speech via ComfyUI/Qwen3, stdio only.
 
 ## Tools
 
@@ -17,8 +17,8 @@ Unified STT/TTS MCP-Server — speech-to-text via the speech-engine (`POST /tran
 
 ```bash
 cd speech-mcp
-python3 -m venv .venv
-.venv/bin/pip install mcp httpx starlette uvicorn
+python3 -m venv venv
+venv/bin/pip install 'mcp<2' httpx
 cp .env.example .env   # adjust SPEECH_ENGINE_URL / TTS_URL / MIC_DEVICE
 ```
 
@@ -28,18 +28,11 @@ cp .env.example .env   # adjust SPEECH_ENGINE_URL / TTS_URL / MIC_DEVICE
 {
   "mcpServers": {
     "speech-mcp": {
-      "command": ".venv/bin/python",
+      "command": "venv/bin/python",
       "args": ["server.py"]
     }
   }
 }
-```
-
-## HTTP mode (optional)
-
-```bash
-.venv/bin/python http_server.py
-# Serves on http://localhost:8902
 ```
 
 ## Configuration
