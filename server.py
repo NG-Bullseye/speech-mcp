@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """
-Speech MCP Server - Unified STT/TTS interface for AIOT 4.0
-Port: 8902
+Speech MCP Server - Unified STT/TTS interface for AIOT 4.0 (stdio)
 Backends: speech-engine POST /transcribe (STT, pma#209), Qwen3/Voicebox (TTS)
 Input: Athom USB Mic (hw:1,0) or file upload
 """
@@ -10,7 +9,6 @@ import asyncio
 import json
 import os
 import subprocess
-import tempfile
 import time
 from pathlib import Path
 
