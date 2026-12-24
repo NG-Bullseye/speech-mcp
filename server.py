@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Speech MCP Server - Unified STT/TTS interface for AIOT 4.0 (stdio)
-Backends: speech-engine POST /transcribe (STT, pma#209), Qwen3/Voicebox (TTS)
+Speech MCP Server - speech-to-text for AIOT 4.0 (stdio)
+Backend: speech-engine POST /transcribe (pma#209)
 Input: Athom USB Mic (hw:1,0) or file upload
 """
 
@@ -20,7 +20,6 @@ from mcp.types import Tool, TextContent
 # Config
 # STT = speech-engine POST /transcribe (pma#209, whisperx :48001 retired)
 SPEECH_ENGINE_URL = os.environ.get("SPEECH_ENGINE_URL", "http://192.168.1.225:8770")
-TTS_URL = os.environ.get("TTS_URL", "http://172.20.0.6:8188")
 MIC_DEVICE = os.environ.get("MIC_DEVICE", "hw:1,0")
 MIC_RATE = int(os.environ.get("MIC_RATE", "44100"))
 MIC_CHANNELS = int(os.environ.get("MIC_CHANNELS", "2"))
@@ -47,7 +46,7 @@ async def list_tools():
     return [
         Tool(
             name="speech__status",
-            description="Get speech service status (mic, STT, TTS, state)",
+            description="Get speech service status (mic, STT, state)",
             inputSchema={"type": "object", "properties": {}},
         ),
         Tool(
@@ -100,22 +99,6 @@ async def list_tools():
             },
         ),
         Tool(
-            name="speech__tts",
-            description="Text-to-speech via Qwen3/Voicebox. Returns audio file path.",
-            inputSchema={
-                "type": "object",
-                "properties": {
-                    "text": {"type": "string", "description": "Text to speak"},
-                    "voice": {
-                        "type": "string",
-                        "description": "Voice preset (default: default)",
-                        "default": "default",
-                    },
-                },
-                "required": ["text"],
-            },
-        ),
-        Tool(
             name="speech__listen",
             description="One-shot: record from mic for N seconds, transcribe, return text. Combines record+transcribe.",
             inputSchema={
@@ -145,8 +128,6 @@ async def call_tool(name: str, arguments: dict):
             return await _handle_transcribe(arguments)
         elif name == "speech__transcribe_telegram":
             return await _handle_transcribe_telegram(arguments)
-        elif name == "speech__tts":
-            return await _handle_tts(arguments)
         elif name == "speech__listen":
             return await _handle_listen(arguments)
         else:
@@ -180,7 +161,6 @@ async def _handle_status():
         "state": _state,
         "mic": {"device": MIC_DEVICE, "online": mic_ok, "rate": MIC_RATE, "channels": MIC_CHANNELS},
         "stt": {"url": SPEECH_ENGINE_URL, "online": stt_ok},
-        "tts": {"url": TTS_URL},
         "record_dir": str(RECORD_DIR),
     }
     return [TextContent(type="text", text=json.dumps(status, indent=2))]
@@ -340,33 +320,6 @@ async def _handle_transcribe_telegram(args: dict):
         }))]
     finally:
         _set_state("IDLE")
-
-
-async def _handle_tts(args: dict):
-    text = args["text"]
-    voice = args.get("voice", "default")
-
-    # TTS via Qwen3/Voicebox endpoint
-    ts = int(time.time())
-    out_path = RECORD_DIR / f"tts_{ts}.wav"
-
-    try:
-        async with httpx.AsyncClient(timeout=30) as client:
-            r = await client.post(
-                f"{TTS_URL}/tts",
-                json={"text": text, "voice": voice},
-            )
-            if r.status_code == 200:
-                out_path.write_bytes(r.content)
-                return [TextContent(type="text", text=json.dumps({
-                    "status": "ok",
-                    "file": str(out_path),
-                    "size_bytes": out_path.stat().st_size,
-                }))]
-            else:
-                return [TextContent(type="text", text=f"TTS error: {r.status_code} {r.text[:200]}")]
-    except Exception as e:
-        return [TextContent(type="text", text=f"TTS error: {e}")]
 
 
 async def _handle_listen(args: dict):
