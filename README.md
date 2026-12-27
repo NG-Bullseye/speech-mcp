@@ -17,7 +17,7 @@ Speech-to-text MCP server — transcription via the speech-engine (`POST /transc
 ```bash
 cd speech-mcp
 python3 -m venv venv
-venv/bin/pip install 'mcp<2' httpx
+venv/bin/pip install --require-hashes --no-deps -r requirements.lock
 cp .env.example .env   # adjust SPEECH_ENGINE_URL / MIC_DEVICE
 ```
 
